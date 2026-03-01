@@ -1,7 +1,13 @@
 import type { Metadata, Viewport } from 'next';
-import { Locale, NextIntlClientProvider } from 'next-intl';
+import type { Locale } from 'next-intl';
+import Script from 'next/script';
+import { NextIntlClientProvider } from 'next-intl';
 import { getMessages, getTranslations } from 'next-intl/server';
 import MainLayout from '@/layouts/MainLayout/MainLayout';
+import { FavoritesProvider } from '@/ui/contexts/FavoritesContext';
+import { SearchProvider } from '@/ui/contexts/SearchContext';
+import { ThemeProvider } from '@/ui/contexts/ThemeContext';
+import QueryProvider from '@/ui/providers/QueryProvider';
 
 import '@/styles/global.css';
 
@@ -54,10 +60,19 @@ export default async function RootLayout({
   const messages = await getMessages();
 
   return (
-    <html lang={locale}>
+    <html suppressHydrationWarning lang={locale}>
       <body>
+        <Script src="/theme-init.js" strategy="beforeInteractive" />
         <NextIntlClientProvider messages={messages}>
-          <MainLayout>{children}</MainLayout>
+          <QueryProvider>
+            <ThemeProvider>
+              <FavoritesProvider>
+                <SearchProvider>
+                  <MainLayout>{children}</MainLayout>
+                </SearchProvider>
+              </FavoritesProvider>
+            </ThemeProvider>
+          </QueryProvider>
         </NextIntlClientProvider>
       </body>
     </html>
